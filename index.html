@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>World Cup Penalty Shootout</title>
+<style>
+  html, body { margin: 0; overflow: hidden; background: #04150b; font-family: 'Segoe UI', Arial, sans-serif; }
+  canvas { display: block; }
+
+  #hud {
+    position: fixed; top: 20px; left: 20px; color: #fff; user-select: none; pointer-events: none;
+    text-shadow: 0 2px 6px rgba(0,0,0,.7);
+  }
+  #hud .row { font-size: 20px; font-weight: bold; margin-bottom: 4px; }
+  #hud .label { font-size: 12px; opacity: .7; font-weight: normal; }
+  #flag { position: fixed; top: 20px; right: 20px; font-size: 34px; user-select: none; }
+
+  #result {
+    position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%);
+    font-size: 56px; font-weight: 900; letter-spacing: 2px;
+    text-shadow: 0 4px 16px rgba(0,0,0,.7); opacity: 0; pointer-events: none;
+    transition: opacity .15s ease, transform .15s ease;
+  }
+
+  #powerWrap {
+    position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%);
+    width: 280px; height: 18px; background: rgba(255,255,255,.15);
+    border: 2px solid rgba(255,255,255,.5); border-radius: 10px; overflow: hidden;
+    opacity: 0; transition: opacity .2s ease;
+  }
+  #powerFill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #3fd0ff, #ffd54a, #ff5e62);
+  }
+
+  #center {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    text-align: center; color: #fff; user-select: none;
+  }
+  #center h1 { font-size: 38px; margin: 0 0 6px; text-shadow: 0 4px 12px rgba(0,0,0,.5); }
+  #center h1 span { color: #ffd54a; }
+  #center p { font-size: 15px; opacity: .85; margin: 6px 0 24px; line-height: 1.5; }
+  #center button {
+    background: linear-gradient(135deg, #2bb673, #3fd0ff);
+    border: none; color: #07241a; font-size: 18px; font-weight: bold;
+    padding: 14px 36px; border-radius: 30px; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(43, 182, 115, .4);
+    transition: transform .15s ease;
+  }
+  #center button:hover { transform: scale(1.05); }
+
+  #roleChoice { display: flex; gap: 18px; justify-content: center; margin-top: 4px; }
+  .roleBtn {
+    width: 190px; padding: 18px 14px; border-radius: 16px; cursor: pointer;
+    background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.25);
+    color: #fff; transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .roleBtn:hover { transform: translateY(-4px); border-color: #3fd0ff; background: rgba(63,208,255,.12); }
+  .roleBtn .emoji { font-size: 34px; display: block; margin-bottom: 8px; }
+  .roleBtn .title { font-size: 17px; font-weight: bold; margin-bottom: 4px; }
+  .roleBtn .desc { font-size: 12px; opacity: .75; line-height: 1.4; }
+
+  #hint {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    color: #fff; opacity: .65; font-size: 13px; user-select: none; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div class="row"><span class="label">TENDANGAN</span> &nbsp;<span id="kickCount">0/5</span></div>
+  <div class="row"><span class="label" id="goalLabel">GOL</span> &nbsp;<span id="goalCount">0</span></div>
+</div>
+<div id="flag">⚽</div>
+
+<div id="result"></div>
+<div id="powerWrap"><div id="powerFill"></div></div>
+
+<div id="center">
+  <h1>WORLD CUP <span>PENALTY SHOOTOUT</span></h1>
+  <p id="introText">Pilih peranmu di final Piala Dunia ini!</p>
+  <div id="roleChoice">
+    <button class="roleBtn" id="chooseKicker">
+      <span class="emoji">🦵</span>
+      <span class="title">Jadi Penendang</span>
+      <span class="desc">Bidik gawang dengan mouse, atur power, lalu klik untuk menendang. Kiper AI akan coba menggagalkanmu.</span>
+    </button>
+    <button class="roleBtn" id="chooseKeeper">
+      <span class="emoji">🧤</span>
+      <span class="title">Jadi Kiper</span>
+      <span class="desc">Penendang AI akan menendang &mdash; tekan A/D atau ←/→ secepat mungkin untuk menjatuhkan diri dan menepis bola.</span>
+    </button>
+  </div>
+  <button id="startBtn" style="display:none;">Main Lagi</button>
+  <div id="switchRole" style="display:none; margin-top:14px;">
+    <a href="#" id="switchRoleLink" style="color:#3fd0ff; font-size:13px; text-decoration:underline;">Ganti peran</a>
+  </div>
+</div>
+
+<div id="hint" style="display:none;">Gerakkan mouse untuk membidik &nbsp;•&nbsp; Klik untuk menendang</div>
+<div id="diveHint" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);color:#fff;opacity:.65;font-size:13px;user-select:none;text-align:center;display:none;">A / ← &nbsp;Diving Kiri&nbsp;&nbsp;•&nbsp;&nbsp;W / ↑ &nbsp;Diam Tengah&nbsp;&nbsp;•&nbsp;&nbsp;D / → &nbsp;Diving Kanan</div>
+
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
